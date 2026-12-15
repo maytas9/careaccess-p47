@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>CareAccess P47 · Connected Public Healthcare</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --bg-subtle: #fafafa;
+      --bg-hover: #f4f4f5;
+      --border: #e4e4e7;
+      --border-strong: #d4d4d8;
+      --text: #09090b;
+      --text-2: #52525b;
+      --text-3: #71717a;
+      --primary: #09090b;
+      --primary-fg: #ffffff;
+      --accent: #0d9488;
+    }
+    html.dark {
+      --bg: #09090b;
+      --bg-subtle: #111113;
+      --bg-hover: #18181b;
+      --border: #27272a;
+      --border-strong: #3f3f46;
+      --text: #fafafa;
+      --text-2: #a1a1aa;
+      --text-3: #71717a;
+      --primary: #fafafa;
+      --primary-fg: #09090b;
+      --accent: #2dd4bf;
+    }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--primary-fg);
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-primary:active { transform: scale(0.98); }
+
+    /* Subtle architectural dot grid */
+    .bg-dot-grid {
+      background-image: radial-gradient(var(--border-strong) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Staggered Hero Entrance */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-stagger-1 { opacity: 0; animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.05s forwards; }
+    .hero-stagger-2 { opacity: 0; animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.15s forwards; }
+    .hero-stagger-3 { opacity: 0; animation: fadeUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards; }
+    .hero-stagger-4 { opacity: 0; animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards; }
+
+    /* Scroll Reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1), transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Animated SVG Path */
+    @keyframes flowDash {
+      to { stroke-dashoffset: -24; }
+    }
+    .flow-line {
+      stroke-dasharray: 5 7;
+      animation: flowDash 1.2s linear infinite;
+    }
+
+    /* Feature Card Hover */
+    .feature-card {
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+    .feature-card:hover {
+      border-color: var(--border-strong);
+      transform: translateY(-2px);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-teal-500/20">
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/85 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="/" class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] flex items-center justify-center">
+          <i data-lucide="activity" class="w-4 h-4"></i>
+        </div>
+        <span class="font-bold tracking-tight text-base">CareAccess <span class="font-mono text-xs font-normal text-[var(--text-3)]">P47</span></span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-7 text-xs font-medium text-[var(--text-2)]">
+        <a href="#sandbox" class="hover:text-[var(--text)] transition">Interactive Triage</a>
+        <a href="#architecture" class="hover:text-[var(--text)] transition">Architecture</a>
+        <a href="#impact" class="hover:text-[var(--text)] transition">Public Health Impact</a>
+        <a href="#team" class="hover:text-[var(--text)] transition">Team</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button onclick="toggleTheme()" class="p-2 rounded-lg border border-[var(--border)] text-[var(--text-2)] hover:text-[var(--text)] transition" title="Toggle Theme">
+          <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+        <a href="/dashboard" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+          <span>Launch Live Hub</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative border-b border-[var(--border)] overflow-hidden">
+    <div class="absolute inset-0 bg-dot-grid opacity-45 pointer-events-none"></div>
+    <div class="max-w-6xl mx-auto px-6 pt-20 pb-24 relative z-10">
+      <div class="max-w-3xl space-y-6">
+        <div class="hero-stagger-1 inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--bg-subtle)] text-xs font-medium text-[var(--text-2)]">
+          <span class="w-2 h-2 rounded-full bg-teal-500 animate-pulse"></span>
+          <span>Problem Statement [P47] · MedTech &amp; Public Health Infrastructure</span>
+        </div>
+
+        <h1 class="hero-stagger-2 text-4xl sm:text-6xl font-extrabold tracking-tight leading-[1.08]">
+          Public healthcare, connected from the <span class="text-teal-600 dark:text-teal-400">last mile.</span>
+        </h1>
+
+        <p class="hero-stagger-3 text-base sm:text-lg text-[var(--text-2)] leading-relaxed max-w-2xl">
+          An offline-capable clinical coordination platform strengthening rural Sub-Centres, PHCs, and District Hospitals—with assisted teleconsultation, automated triage, and ABDM-aligned longitudinal records.
+        </p>
+
+        <div class="hero-stagger-4 flex flex-wrap items-center gap-3 pt-2">
+          <a href="/dashboard" class="btn-primary px-6 py-3 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-sm">
+            <span>Enter PHC Command Hub</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+          </a>
+          <a href="#sandbox" class="px-5 py-3 rounded-xl border border-[var(--border)] bg-[var(--bg)] hover:bg-[var(--bg-hover)] text-sm font-medium transition">
+            Test Triage Engine
+          </a>
+        </div>
+      </div>
+
+      <!-- Animated Tier Continuity Strip -->
+      <div class="hero-stagger-4 mt-16 p-6 rounded-2xl border border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <span class="text-xs font-semibold uppercase tracking-wider text-[var(--text-3)]">Live Referral &amp; EHR Continuity Pipeline</span>
+          <span class="font-mono text-xs text-teal-600 dark:text-teal-400">HL7-FHIR / ABDM Interoperable · 350 kbps Ready</span>
+        </div>
+
+        <svg viewBox="0 0 900 110" class="w-full h-24 select-none">
+          <line x1="120" y1="45" x2="380" y2="45" stroke="#0d9488" stroke-width="2" class="flow-line" />
+          <line x1="380" y1="45" x2="640" y2="45" stroke="#0d9488" stroke-width="2" class="flow-line" />
+          <line x1="640" y1="45" x2="820" y2="45" stroke="#f59e0b" stroke-width="2" class="flow-line" />
+
+          <!-- Node 1 -->
+          <circle cx="120" cy="45" r="8" fill="#0d9488" />
+          <text x="120" y="76" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">Village Sub-Centre</text>
+          <text x="120" y="94" text-anchor="middle" fill="#71717a" font-size="10.5" class="font-mono">ASHA / ANM Intake</text>
+
+          <!-- Node 2 -->
+          <circle cx="380" cy="45" r="8" fill="#0d9488" />
+          <text x="380" y="76" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">Primary Health Centre</text>
+          <text x="380" y="94" text-anchor="middle" fill="#71717a" font-size="10.5" class="font-mono">Digital Triage &amp; Labs</text>
+
+          <!-- Node 3 -->
+          <circle cx="640" cy="45" r="8" fill="#0d9488" />
+          <text x="640" y="76" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">Assisted Teleconsult</text>
+          <text x="640" y="94" text-anchor="middle" fill="#71717a" font-size="10.5" class="font-mono">Low-Bandwidth Specialist</text>
+
+          <!-- Node 4 -->
+          <circle cx="820" cy="45" r="8" fill="#f59e0b" />
+          <text x="820" y="76" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">District Hospital</text>
+          <text x="820" y="94" text-anchor="middle" fill="#71717a" font-size="10.5" class="font-mono">108 SOS &amp; Tertiary Care</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Triage & Multilingual Sandbox -->
+  <section id="sandbox" class="py-20 border-b border-[var(--border)] bg-[var(--bg-subtle)]">
+    <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center reveal">
+      <div class="lg:col-span-5 space-y-4">
+        <div class="text-xs font-mono uppercase tracking-wider text-teal-600 dark:text-teal-400">Interactive Preview</div>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Built for frontline workers in low-connectivity zones.</h2>
+        <p class="text-sm text-[var(--text-2)] leading-relaxed">
+          Test how CareAccess stratifies patient risk in real time and switches effortlessly across local languages without dropping records when mobile data cuts out.
+        </p>
+        <div class="pt-2">
+          <a href="/dashboard" class="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline">
+            <span>Open full interactive dashboard with live SQLite backend</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Interactive Card -->
+      <div class="lg:col-span-7 rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-6 space-y-5 shadow-xs">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+          <span class="text-xs font-semibold" id="sbTitle">Frontline Clinical Triage Simulator</span>
+          <div class="flex items-center gap-1 rounded-lg border border-[var(--border)] p-0.5 text-[11px]">
+            <button onclick="setSandboxLang('en')" class="sb-lang px-2.5 py-1 rounded-md btn-primary font-medium" data-l="en">EN</button>
+            <button onclick="setSandboxLang('hi')" class="sb-lang px-2.5 py-1 rounded-md text-[var(--text-2)] font-medium" data-l="hi">हिन्दी</button>
+            <button onclick="setSandboxLang('kn')" class="sb-lang px-2.5 py-1 rounded-md text-[var(--text-2)] font-medium" data-l="kn">ಕನ್ನಡ</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <button onclick="setPreset('routine')" class="preset-btn p-3 rounded-xl border border-[var(--border)] text-left hover:border-[var(--border-strong)] transition">
+            <div class="font-semibold">Routine ANC Visit</div>
+            <div class="font-mono text-[11px] text-[var(--text-3)] mt-0.5">BP 118/76 · SpO2 99%</div>
+          </button>
+          <button onclick="setPreset('priority')" class="preset-btn p-3 rounded-xl border border-[var(--border)] text-left hover:border-[var(--border-strong)] transition">
+            <div class="font-semibold">Pediatric Fever</div>
+            <div class="font-mono text-[11px] text-[var(--text-3)] mt-0.5">Temp 101.8°F · SpO2 96%</div>
+          </button>
+          <button onclick="setPreset('urgent')" class="preset-btn p-3 rounded-xl border border-[var(--border)] text-left hover:border-[var(--border-strong)] transition">
+            <div class="font-semibold">Pre-eclampsia Alert</div>
+            <div class="font-mono text-[11px] text-[var(--text-3)] mt-0.5">BP 154/98 · Headache</div>
+          </button>
+        </div>
+
+        <div class="p-4 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-[11px] font-mono text-[var(--text-3)]" id="sbVitals">VITALS: BP 118/76 · SpO2 99% · Temp 98.4°F</div>
+            <div class="text-sm font-semibold" id="sbAction">Standard PHC Queue · Scheduled ANM Follow-up</div>
+          </div>
+          <span id="sbBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 w-fit">Routine</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Architecture Features -->
+  <section id="architecture" class="py-20 border-b border-[var(--border)]">
+    <div class="max-w-6xl mx-auto px-6 space-y-12">
+      <div class="max-w-xl space-y-2 reveal">
+        <div class="text-xs font-mono uppercase tracking-wider text-[var(--text-3)]">System Capabilities</div>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Designed to strengthen existing public health workflows.</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 reveal">
+        <div class="feature-card p-6 rounded-2xl border border-[var(--border)] bg-[var(--bg)] space-y-3">
+          <div class="w-9 h-9 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] flex items-center justify-center">
+            <i data-lucide="video" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+          </div>
+          <h3 class="font-bold text-base">Assisted Teleconsultation &amp; Live Vitals</h3>
+          <p class="text-xs sm:text-sm text-[var(--text-2)] leading-relaxed">
+            Connects rural Sub-Centres with district specialists over low-bandwidth connections (350 kbps), paired with live ECG waveform streaming and instant digital prescriptions.
+          </p>
+        </div>
+
+        <div class="feature-card p-6 rounded-2xl border border-[var(--border)] bg-[var(--bg)] space-y-3">
+          <div class="w-9 h-9 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] flex items-center justify-center">
+            <i data-lucide="wifi-off" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+          </div>
+          <h3 class="font-bold text-base">Offline-First Queue &amp; Voice Dictation</h3>
+          <p class="text-xs sm:text-sm text-[var(--text-2)] leading-relaxed">
+            ASHA and ANM workers can dictate symptoms by voice and log patient vitals completely offline—automatically syncing to the PHC database once signal returns.
+          </p>
+        </div>
+
+        <div class="feature-card p-6 rounded-2xl border border-[var(--border)] bg-[var(--bg)] space-y-3">
+          <div class="w-9 h-9 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] flex items-center justify-center">
+            <i data-lucide="file-json" class="w-4 h-4 text-teal-600 dark:text-teal-400"></i>
+          </div>
+          <h3 class="font-bold text-base">Interoperable ABDM / HL7-FHIR Records</h3>
+          <p class="text-xs sm:text-sm text-[var(--text-2)] leading-relaxed">
+            Eliminates fragmented paper slips. Every encounter, diagnostic order, and referral builds a portable longitudinal patient record exportable as standard FHIR JSON.
+          </p>
+        </div>
+
+        <div class="feature-card p-6 rounded-2xl border border-[var(--border)] bg-[var(--bg)] space-y-3">
+          <div class="w-9 h-9 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] flex items-center justify-center">
+            <i data-lucide="siren" class="w-4 h-4 text-rose-500"></i>
+          </div>
+          <h3 class="font-bold text-base">4-Stage Referral Tracking &amp; 108 SOS</h3>
+          <p class="text-xs sm:text-sm text-[var(--text-2)] leading-relaxed">
+            Tracks high-risk maternal, cardiac, and pediatric cases from Sub-Centre to District Hospital, with one-click emergency escalation and live pharmacy/lab stock visibility.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Impact Strip & Final CTA -->
+  <section id="impact" class="py-20 bg-[var(--bg-subtle)]">
+    <div class="max-w-6xl mx-auto px-6 space-y-12 reveal">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 border-b border-[var(--border)] pb-12">
+        <div>
+          <div class="text-3xl font-extrabold">4 Tiers</div>
+          <div class="text-xs text-[var(--text-2)] mt-1">Sub-Centre to District Hospital</div>
+        </div>
+        <div>
+          <div class="text-3xl font-extrabold">350 kbps</div>
+          <div class="text-xs text-[var(--text-2)] mt-1">Low-bandwidth teleconsult mode</div>
+        </div>
+        <div>
+          <div class="text-3xl font-extrabold">3 Languages</div>
+          <div class="text-xs text-[var(--text-2)] mt-1">English, हिन्दी &amp; ಕನ್ನಡ UI</div>
+        </div>
+        <div>
+          <div class="text-3xl font-extrabold">FHIR R4</div>
+          <div class="text-xs text-[var(--text-2)] mt-1">ABDM-aligned health records</div>
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div>
+          <h2 class="text-2xl font-bold tracking-tight">Ready to explore the live PHC Command Hub?</h2>
+          <p class="text-sm text-[var(--text-2)] mt-1">Pre-loaded with rural facility data, live triage queue, ECG monitor, and FHIR export.</p>
+        </div>
+        <a href="/dashboard" class="btn-primary px-6 py-3.5 rounded-xl text-sm font-semibold flex items-center gap-2 w-fit">
+          <span>Open CareAccess Dashboard</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- Meet the Developers -->
+  <section id="team" class="py-20 border-t border-[var(--border)] bg-[var(--bg)]">
+    <div class="max-w-6xl mx-auto px-6 space-y-10 reveal">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-teal-600 dark:text-teal-400">
+            <span>Meet the Developers</span>
+            <span class="px-2 py-0.5 rounded-md border border-[var(--border)] bg-[var(--bg-subtle)] text-[var(--text)]">Team 4</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Built by Team 4</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-[var(--text-2)] max-w-md">
+          Designed and engineered for Problem Statement [P47] to strengthen rural public healthcare continuity.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Team Leader -->
+        <div class="feature-card p-5 rounded-2xl border border-teal-500/40 bg-[var(--bg-subtle)] flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-[var(--primary)] text-[var(--primary-fg)] font-mono font-semibold text-sm flex items-center justify-center shrink-0">
+            SK
+          </div>
+          <div class="min-w-0">
+            <div class="font-bold text-sm truncate">Satyam Kumar Thakur</div>
+            <div class="mt-1 inline-flex items-center gap-1.5 text-[11px] font-medium px-2 py-0.5 rounded-full bg-teal-500/15 text-teal-600 dark:text-teal-400 border border-teal-500/30">
+              <i data-lucide="crown" class="w-3 h-3"></i>
+              <span>Team Leader</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Member 2 -->
+        <div class="feature-card p-5 rounded-2xl border border-[var(--border)] bg-[var(--bg)] flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--text)] font-mono font-semibold text-sm flex items-center justify-center shrink-0">
+            TN
+          </div>
+          <div class="min-w-0">
+            <div class="font-semibold text-sm truncate">Trisha Naik</div>
+            <div class="text-xs text-[var(--text-3)] mt-0.5">Developer · Team 4</div>
+          </div>
+        </div>
+
+        <!-- Member 3 -->
+        <div class="feature-card p-5 rounded-2xl border border-[var(--border)] bg-[var(--bg)] flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--text)] font-mono font-semibold text-sm flex items-center justify-center shrink-0">
+            SM
+          </div>
+          <div class="min-w-0">
+            <div class="font-semibold text-sm truncate">Sai Meghana</div>
+            <div class="text-xs text-[var(--text-3)] mt-0.5">Developer · Team 4</div>
+          </div>
+        </div>
+
+        <!-- Member 4 -->
+        <div class="feature-card p-5 rounded-2xl border border-[var(--border)] bg-[var(--bg)] flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--text)] font-mono font-semibold text-sm flex items-center justify-center shrink-0">
+            RI
+          </div>
+          <div class="min-w-0">
+            <div class="font-semibold text-sm truncate">Rithika</div>
+            <div class="text-xs text-[var(--text-3)] mt-0.5">Developer · Team 4</div>
+          </div>
+        </div>
+
+        <!-- Member 5 -->
+        <div class="feature-card p-5 rounded-2xl border border-[var(--border)] bg-[var(--bg)] flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--text)] font-mono font-semibold text-sm flex items-center justify-center shrink-0">
+            SI
+          </div>
+          <div class="min-w-0">
+            <div class="font-semibold text-sm truncate">Sanmitha I K</div>
+            <div class="text-xs text-[var(--text-3)] mt-0.5">Developer · Team 4</div>
+          </div>
+        </div>
+
+        <!-- Member 6 -->
+        <div class="feature-card p-5 rounded-2xl border border-[var(--border)] bg-[var(--bg)] flex items-center gap-4">
+          <div class="w-11 h-11 rounded-xl bg-[var(--bg-subtle)] border border-[var(--border)] text-[var(--text)] font-mono font-semibold text-sm flex items-center justify-center shrink-0">
+            MK
+          </div>
+          <div class="min-w-0">
+            <div class="font-semibold text-sm truncate">Mallikarjun K</div>
+            <div class="text-xs text-[var(--text-3)] mt-0.5">Developer · Team 4</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-[var(--border)] py-6 px-6 text-xs text-[var(--text-3)]">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>CareAccess [P47] · Built by Team 4</span>
+      <span class="font-mono">Built with Flask · SQLite · ABDM/FHIR Standards</span>
+    </div>
+  </footer>
+
+  <script>
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle("dark");
+      document.getElementById("themeIcon").setAttribute("data-lucide", isDark ? "sun" : "moon");
+      lucide.createIcons();
+    }
+
+    const SB_TEXT = {
+      en: { title: "Frontline Clinical Triage Simulator" },
+      hi: { title: "फ्रंटलाइन क्लिनिकल ट्राइएज सिम्युलेटर" },
+      kn: { title: "ಮುಂಚೂಣಿ ಕ್ಲಿನಿಕಲ್ ಟ್ರಯಾಜ್ ಸಿಮ್ಯುಲೇಟರ್" }
+    };
+
+    function setSandboxLang(lang) {
+      document.getElementById("sbTitle").textContent = SB_TEXT[lang].title;
+      document.querySelectorAll(".sb-lang").forEach((b) => {
+        const active = b.dataset.l === lang;
+        b.className = active ? "sb-lang px-2.5 py-1 rounded-md btn-primary font-medium" : "sb-lang px-2.5 py-1 rounded-md text-[var(--text-2)] font-medium";
+      });
+    }
+
+    function setPreset(type) {
+      const v = document.getElementById("sbVitals");
+      const a = document.getElementById("sbAction");
+      const b = document.getElementById("sbBadge");
+      if (type === "urgent") {
+        v.textContent = "VITALS: BP 154/98 · SpO2 96% · Severe Headache (32w Gestation)";
+        a.textContent = "Auto-Escalated to District OB-GYN + 108 Ambulance Standby";
+        b.textContent = "Urgent";
+        b.className = "px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/15 text-rose-600 dark:text-rose-400 border border-rose-500/30 w-fit";
+      } else if (type === "priority") {
+        v.textContent = "VITALS: Temp 101.8°F · HR 116 · SpO2 96%";
+        a.textContent = "Priority Teleconsult Queue + Rapid Malaria Antigen Kit Ordered";
+        b.textContent = "Priority";
+        b.className = "px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 w-fit";
+      } else {
+        v.textContent = "VITALS: BP 118/76 · SpO2 99% · Temp 98.4°F";
+        a.textContent = "Standard PHC Queue · Scheduled ANM Follow-up";
+        b.textContent = "Routine";
+        b.className = "px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 w-fit";
+      }
+    }
+
+    // Scroll reveal observer
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("visible");
+      });
+    }, { threshold: 0.12 });
+
+    document.querySelectorAll(".reveal").forEach((el) => observer.observe(el));
+    lucide.createIcons();
+  </script>
+</body>
+</html>

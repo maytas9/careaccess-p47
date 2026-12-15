@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#09090b" />
+  <link rel="manifest" href="/manifest.json" />
+  <title>CareAccess P47 · PHC Command Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body class="min-h-screen flex">
+
+  <!-- Desktop Left Sidebar -->
+  <aside class="w-60 border-r border-[var(--border)] bg-[var(--bg-subtle)] hidden lg:flex flex-col justify-between p-4 sticky top-0 h-screen">
+    <div class="space-y-6">
+      <a href="/" title="Back to Home" class="flex items-center gap-2.5 px-2 hover:opacity-80 transition">
+        <div class="w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] flex items-center justify-center">
+          <i data-lucide="activity" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <div class="text-sm font-bold tracking-tight leading-none">CareAccess <span class="font-mono text-[11px] font-normal text-[var(--text-3)]">P47</span></div>
+          <div class="text-[11px] text-[var(--text-3)] mt-0.5" data-i18n="brand_sub">PHC Gaganpur Hub</div>
+        </div>
+      </a>
+
+      <button onclick="openCmdPalette()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs text-[var(--text-2)] hover:border-[var(--border-strong)] transition">
+        <span class="flex items-center gap-2"><i data-lucide="search" class="w-3.5 h-3.5"></i> Quick Search...</span>
+        <kbd class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-hover)] text-[var(--text-3)]">Ctrl K</kbd>
+      </button>
+
+      <nav class="space-y-1">
+        <button onclick="switchView('queue')" data-view="queue" class="nav-btn active">
+          <span class="flex items-center gap-2.5"><i data-lucide="stethoscope" class="w-4 h-4"></i><span data-i18n="nav_queue">Triage &amp; Queue</span></span>
+          <span id="badgeQueue" class="font-mono text-[11px] text-[var(--text-3)]">0</span>
+        </button>
+        <button onclick="switchView('referrals')" data-view="referrals" class="nav-btn">
+          <span class="flex items-center gap-2.5"><i data-lucide="git-branch" class="w-4 h-4"></i><span data-i18n="nav_referrals">Referrals</span></span>
+          <span id="badgeReferrals" class="font-mono text-[11px] text-[var(--text-3)]">0</span>
+        </button>
+        <button onclick="switchView('followups')" data-view="followups" class="nav-btn">
+          <span class="flex items-center gap-2.5"><i data-lucide="calendar-heart" class="w-4 h-4"></i><span data-i18n="nav_followups">Follow-ups</span></span>
+          <span id="badgeFollowups" class="font-mono text-[11px] text-[var(--text-3)]">0</span>
+        </button>
+        <button onclick="switchView('inventory')" data-view="inventory" class="nav-btn">
+          <span class="flex items-center gap-2.5"><i data-lucide="pill" class="w-4 h-4"></i><span data-i18n="nav_inventory">Medicine &amp; Labs</span></span>
+          <span id="badgeLowStock" class="font-mono text-[11px] text-rose-500"></span>
+        </button>
+        <button onclick="switchView('quality')" data-view="quality" class="nav-btn">
+          <span class="flex items-center gap-2.5"><i data-lucide="bar-chart-3" class="w-4 h-4"></i><span data-i18n="nav_quality">Quality &amp; SLA</span></span>
+          <span class="font-mono text-[10px] text-teal-600 dark:text-teal-400">LIVE</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="space-y-2.5 pt-4 border-t border-[var(--border)]">
+      <button id="offlineToggleBtn" onclick="toggleOfflineMode()" class="w-full flex items-center justify-between px-3 py-2 rounded-lg border border-[var(--border)] bg-[var(--bg)] text-xs font-medium hover:border-[var(--border-strong)] transition">
+        <span class="flex items-center gap-2">
+          <span id="connDot" class="live-dot bg-emerald-500"></span>
+          <span id="connLabel">Low-Bandwidth Sync</span>
+        </span>
+        <span id="offlineCountBadge" class="hidden px-1.5 py-0.5 rounded bg-amber-500 text-black font-mono text-[10px] font-bold">0</span>
+      </button>
+
+      <button onclick="openSOSModal()" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white text-xs font-semibold transition">
+        <i data-lucide="siren" class="w-3.5 h-3.5"></i>
+        <span data-i18n="sos_btn">Emergency SOS</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0">
+    <!-- Top Header -->
+    <header class="h-14 border-b border-[var(--border)] px-4 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-20 bg-[var(--bg)]/90 backdrop-blur-md">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="/" class="lg:hidden w-7 h-7 rounded-lg bg-[var(--primary)] text-[var(--primary-fg)] flex items-center justify-center shrink-0">
+          <i data-lucide="activity" class="w-3.5 h-3.5"></i>
+        </a>
+        <h1 id="viewHeading" class="text-sm font-semibold tracking-tight truncate">Triage &amp; Teleconsultation Queue</h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Role Switcher (Doctor vs ASHA Field Mode) -->
+        <div class="flex items-center rounded-lg border border-[var(--border)] p-0.5 text-[11px]">
+          <button onclick="setRole('doctor')" data-role="doctor" class="role-btn px-2 py-1 rounded-md font-medium btn-primary">Doctor</button>
+          <button onclick="setRole('asha')" data-role="asha" class="role-btn px-2 py-1 rounded-md font-medium text-[var(--text-2)]">ASHA</button>
+        </div>
+
+        <!-- Simulate Incoming Sub-Centre Alert -->
+        <button onclick="simulateIncomingAlert()" title="Simulate live Sub-Centre emergency" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[var(--border)] hover:border-amber-500/50 text-xs font-medium text-[var(--text-2)] hover:text-[var(--text)] transition">
+          <i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>
+          <span class="hidden xl:inline">Simulate Alert</span>
+        </button>
+
+        <!-- Language Switcher -->
+        <div class="hidden md:flex items-center rounded-lg border border-[var(--border)] p-0.5 text-[11px]">
+          <button onclick="setLanguage('en')" data-lang="en" class="lang-btn px-2 py-1 rounded-md font-medium btn-primary">EN</button>
+          <button onclick="setLanguage('hi')" data-lang="hi" class="lang-btn px-2 py-1 rounded-md font-medium text-[var(--text-2)]">हिन्दी</button>
+          <button onclick="setLanguage('kn')" data-lang="kn" class="lang-btn px-2 py-1 rounded-md font-medium text-[var(--text-2)]">ಕನ್ನಡ</button>
+        </div>
+
+        <!-- Mobile SOS Trigger -->
+        <button onclick="openSOSModal()" title="Emergency SOS" class="lg:hidden p-2 rounded-lg border border-rose-500/30 bg-rose-500/10 text-rose-500">
+          <i data-lucide="siren" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Theme Toggle -->
+        <button onclick="toggleTheme()" class="p-2 rounded-lg border border-[var(--border)] text-[var(--text-2)] hover:text-[var(--text)] transition" title="Toggle Dark/Light">
+          <i id="themeIcon" data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Primary Action -->
+        <button onclick="openTriageModal()" class="btn-primary px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline" data-i18n="new_triage">New Triage</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Utility Strip (Language + Offline Sync on phones) -->
+    <div class="lg:hidden px-4 py-2 border-b border-[var(--border)] bg-[var(--bg-subtle)] flex items-center justify-between gap-2 text-[11px]">
+      <button onclick="toggleOfflineMode()" class="flex items-center gap-1.5 px-2.5 py-1 rounded-md border border-[var(--border)] bg-[var(--bg)] font-medium">
+        <span class="conn-dot live-dot bg-emerald-500"></span>
+        <span class="conn-label">Low-Bandwidth Sync</span>
+        <span class="offline-count-badge hidden px-1 rounded bg-amber-500 text-black font-mono text-[10px] font-bold">0</span>
+      </button>
+      <div class="flex items-center rounded-md border border-[var(--border)] bg-[var(--bg)] p-0.5">
+        <button onclick="setLanguage('en')" data-lang="en" class="lang-btn px-2 py-0.5 rounded font-medium btn-primary">EN</button>
+        <button onclick="setLanguage('hi')" data-lang="hi" class="lang-btn px-2 py-0.5 rounded font-medium text-[var(--text-2)]">हिन्दी</button>
+        <button onclick="setLanguage('kn')" data-lang="kn" class="lang-btn px-2 py-0.5 rounded font-medium text-[var(--text-2)]">ಕನ್ನಡ</button>
+      </div>
+    </div>
+
+    <!-- Offline Banner -->
+    <div id="syncBanner" class="hidden items-center justify-between px-4 sm:px-6 py-2.5 bg-amber-500/10 border-b border-amber-500/25 text-xs text-amber-700 dark:text-amber-300">
+      <span class="flex items-center gap-2 font-medium"><i data-lucide="wifi-off" class="w-4 h-4 shrink-0"></i> Offline Mode — Triage entries queue locally.</span>
+      <button onclick="syncOfflineNow()" class="px-3 py-1 rounded-md bg-amber-500 text-black font-semibold hover:bg-amber-400 shrink-0">Sync Now</button>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- WORKSPACE A: PHC DOCTOR COMMAND HUB   -->
+    <!-- ===================================== -->
+    <div id="doctorWorkspace" class="flex-1 flex flex-col">
+      <!-- Flat Metrics Strip -->
+      <section class="grid grid-cols-2 sm:grid-cols-5 border-b border-[var(--border)] bg-[var(--bg-subtle)] divide-x divide-[var(--border)]">
+        <div class="px-4 sm:px-6 py-3.5">
+          <div class="text-[11px] uppercase tracking-wider text-[var(--text-3)] font-medium">Teleconsults</div>
+          <div id="kpiTeleconsults" class="text-xl sm:text-2xl font-bold mt-1">0</div>
+        </div>
+        <div class="px-4 sm:px-6 py-3.5">
+          <div class="text-[11px] uppercase tracking-wider text-[var(--text-3)] font-medium">Queue Waiting</div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpiWaiting" class="text-xl sm:text-2xl font-bold">0</span>
+            <span id="kpiUrgentSub" class="text-xs font-medium text-rose-500">0 urgent</span>
+          </div>
+        </div>
+        <div class="px-4 sm:px-6 py-3.5">
+          <div class="text-[11px] uppercase tracking-wider text-[var(--text-3)] font-medium">Active Referrals</div>
+          <div id="kpiReferrals" class="text-xl sm:text-2xl font-bold mt-1">0</div>
+        </div>
+        <div class="px-4 sm:px-6 py-3.5">
+          <div class="text-[11px] uppercase tracking-wider text-[var(--text-3)] font-medium">High-Risk Tasks</div>
+          <div id="kpiFollowups" class="text-xl sm:text-2xl font-bold mt-1">0</div>
+        </div>
+        <div class="px-4 sm:px-6 py-3.5 col-span-2 sm:col-span-1">
+          <div class="text-[11px] uppercase tracking-wider text-[var(--text-3)] font-medium">PHC Stock Health</div>
+          <div class="flex items-baseline gap-2 mt-1">
+            <span id="kpiStock" class="text-xl sm:text-2xl font-bold">0%</span>
+            <span id="kpiLowStockSub" class="text-xs font-medium text-amber-500">0 low</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dynamic Views -->
+      <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto">
+
+        <!-- VIEW 1: TRIAGE QUEUE -->
+        <div id="view-queue" class="view-section view-animate space-y-5">
+          <!-- Live Rural Network Map -->
+          <div class="border border-[var(--border)] rounded-xl bg-[var(--bg-subtle)] p-4 overflow-hidden">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <span class="live-dot bg-teal-500"></span>
+                <span class="text-xs font-semibold">Live Rural Care Network</span>
+                <span class="text-[11px] text-[var(--text-3)] hidden sm:inline">· Click any Sub-Centre node to filter</span>
+              </div>
+              <span id="mapStatusText" class="font-mono text-[11px] text-[var(--text-2)]">All Sub-Centres synced · 350 kbps</span>
+            </div>
+            <svg id="networkSvg" viewBox="0 0 820 175" class="w-full h-36 sm:h-40 select-none">
+              <path id="path-Belpur" d="M 110 38 Q 260 38 410 88" fill="none" stroke="#ef4444" stroke-width="2" class="route-urgent" />
+              <path id="path-Kasba" d="M 110 88 L 410 88" fill="none" stroke="#14b8a6" stroke-width="1.6" class="route-line" />
+              <path id="path-Rampur" d="M 110 138 Q 260 138 410 88" fill="none" stroke="#14b8a6" stroke-width="1.6" class="route-line" />
+              <path id="path-District" d="M 410 88 L 710 88" fill="none" stroke="#f59e0b" stroke-width="2.2" class="route-line" />
+
+              <circle id="sosPulseDot" r="6" fill="#ef4444" opacity="0">
+                <animateMotion id="sosMotion" dur="2.2s" repeatCount="3" begin="indefinite" path="M 110 38 Q 260 38 410 88 L 710 88" />
+              </circle>
+
+              <g onclick="filterByVillage('Belpur')" class="cursor-pointer">
+                <circle cx="110" cy="38" r="6" fill="#ef4444" class="radar-ring" />
+                <circle cx="110" cy="38" r="6" fill="#ef4444" />
+                <text x="110" y="22" text-anchor="middle" fill="currentColor" font-size="11" font-weight="600">Belpur SC</text>
+                <text x="110" y="57" text-anchor="middle" fill="#ef4444" font-size="9.5" class="font-mono">High-Risk</text>
+              </g>
+              <g onclick="filterByVillage('Kasba')" class="cursor-pointer">
+                <circle cx="110" cy="88" r="5.5" fill="#14b8a6" />
+                <text x="58" y="92" text-anchor="end" fill="currentColor" font-size="11" font-weight="500">Kasba SC</text>
+              </g>
+              <g onclick="filterByVillage('Rampur')" class="cursor-pointer">
+                <circle cx="110" cy="138" r="5.5" fill="#14b8a6" />
+                <text x="110" y="158" text-anchor="middle" fill="currentColor" font-size="11" font-weight="500">Rampur SC</text>
+              </g>
+              <g onclick="filterByVillage('')" class="cursor-pointer">
+                <circle cx="410" cy="88" r="8" fill="#0d9488" class="radar-ring" />
+                <circle cx="410" cy="88" r="9" fill="#0d9488" />
+                <text x="410" y="68" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">PHC Gaganpur Hub</text>
+                <text x="410" y="114" text-anchor="middle" fill="#71717a" font-size="10" class="font-mono">Triage · Teleconsult · Lab</text>
+              </g>
+              <g onclick="switchView('referrals')" class="cursor-pointer">
+                <circle cx="710" cy="88" r="8" fill="#f59e0b" />
+                <text x="710" y="68" text-anchor="middle" fill="currentColor" font-size="12" font-weight="700">District Hospital</text>
+                <text x="710" y="114" text-anchor="middle" fill="#71717a" font-size="10" class="font-mono">OB-GYN · Cardiac · 108 ER</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-1.5 text-xs">
+              <button onclick="setPriorityFilter('All')" class="filter-pill px-3 py-1.5 rounded-lg btn-primary font-medium">All</button>
+              <button onclick="setPriorityFilter('Urgent')" class="filter-pill px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--text-2)]">Urgent</button>
+              <button onclick="setPriorityFilter('Priority')" class="filter-pill px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--text-2)]">Priority</button>
+              <button onclick="setPriorityFilter('Routine')" class="filter-pill px-3 py-1.5 rounded-lg border border-[var(--border)] text-[var(--text-2)]">Routine</button>
+            </div>
+            <input id="queueSearch" type="text" placeholder="Filter by name, village, ABDM ID..." class="input-clean max-w-xs" />
+          </div>
+
+          <div class="border border-[var(--border)] rounded-xl overflow-x-auto bg-[var(--bg)]">
+            <table class="w-full text-left border-collapse text-sm min-w-[640px]">
+              <thead>
+                <tr class="border-b border-[var(--border)] bg-[var(--bg-subtle)] text-[11px] uppercase tracking-wider text-[var(--text-3)]">
+                  <th class="py-3 px-4 font-medium">Patient</th>
+                  <th class="py-3 px-4 font-medium">Origin</th>
+                  <th class="py-3 px-4 font-medium">Priority</th>
+                  <th class="py-3 px-4 font-medium">Vitals &amp; Complaint</th>
+                  <th class="py-3 px-4 font-medium text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="queueTableBody" class="divide-y divide-[var(--border)]"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- VIEW 2: REFERRALS -->
+        <div id="view-referrals" class="view-section hidden space-y-4">
+          <div id="referralList" class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-xl bg-[var(--bg)]"></div>
+        </div>
+
+        <!-- VIEW 3: FOLLOW-UPS -->
+        <div id="view-followups" class="view-section hidden space-y-4">
+          <div id="followupList" class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-xl bg-[var(--bg)]"></div>
+        </div>
+
+        <!-- VIEW 4: INVENTORY -->
+        <div id="view-inventory" class="view-section hidden space-y-4">
+          <div id="inventoryList" class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-xl bg-[var(--bg)]"></div>
+        </div>
+
+        <!-- VIEW 5: FACILITY QUALITY & SLA SCORECARD -->
+        <div id="view-quality" class="view-section hidden space-y-6">
+          <div id="qualityRings" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+          <div class="border border-[var(--border)] rounded-xl bg-[var(--bg)] overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-[var(--border)] bg-[var(--bg-subtle)] flex items-center justify-between">
+              <span class="text-xs font-semibold">Sub-Centre Care Continuity &amp; Case Load</span>
+              <span id="avgWaitBadge" class="font-mono text-[11px] text-teal-600 dark:text-teal-400">Avg Wait: 11 min</span>
+            </div>
+            <div id="subcentreBreakdown" class="divide-y divide-[var(--border)]"></div>
+          </div>
+
+          <!-- Clinical Accountability & Audit Trail -->
+          <div class="border border-[var(--border)] rounded-xl bg-[var(--bg)] overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-[var(--border)] bg-[var(--bg-subtle)] flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="text-xs font-semibold">Clinical Accountability &amp; Audit Trail</span>
+                <span class="text-[11px] text-[var(--text-3)] ml-2 hidden sm:inline">Immutable facility action log</span>
+              </div>
+              <button onclick="resetDemoData()" class="px-2.5 py-1 rounded-md border border-[var(--border)] hover:border-rose-500/40 text-[11px] font-medium text-[var(--text-2)] hover:text-rose-500 transition">
+                Reset Demo Data
+              </button>
+            </div>
+            <div id="auditLogList" class="divide-y divide-[var(--border)] max-h-72 overflow-y-auto"></div>
+          </div>
+        </div>
+
+      </main>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- WORKSPACE B: ASHA FIELD WORKER MODE   -->
+    <!-- ===================================== -->
+    <main id="ashaWorkspace" class="hidden flex-1 p-4 sm:p-6 max-w-3xl w-full mx-auto space-y-6 view-animate">
+      <div class="space-y-1">
+        <div class="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-wider text-teal-600 dark:text-teal-400">
+          <span class="live-dot bg-teal-500"></span> Frontline Field Mode · Low-Bandwidth Optimized
+        </div>
+        <h2 class="text-xl font-bold tracking-tight">ASHA / ANM Quick Field Desk</h2>
+        <p class="text-xs text-[var(--text-2)]">Large touch controls designed for village visits and offline triage capture.</p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+        <button onclick="openTriageModal()" class="p-5 rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] text-left space-y-2 transition">
+          <div class="w-10 h-10 rounded-xl bg-[var(--primary)] text-[var(--primary-fg)] flex items-center justify-center">
+            <i data-lucide="mic" class="w-5 h-5"></i>
+          </div>
+          <div class="font-bold text-sm">Log Patient / Voice Triage</div>
+          <p class="text-xs text-[var(--text-2)]">Record vitals &amp; dictate symptoms. Auto-queues if offline.</p>
+        </button>
+
+        <button onclick="toggleOfflineMode()" class="p-5 rounded-2xl border border-[var(--border)] bg-[var(--bg-subtle)] hover:border-[var(--border-strong)] text-left space-y-2 transition">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 flex items-center justify-center">
+            <i data-lucide="wifi-off" class="w-5 h-5"></i>
+          </div>
+          <div class="font-bold text-sm flex items-center justify-between">
+            <span>Toggle Offline Sync</span>
+            <span id="ashaOfflineStatus" class="font-mono text-[11px] text-emerald-600 dark:text-emerald-400">ONLINE</span>
+          </div>
+          <p class="text-xs text-[var(--text-2)]">Switch to offline village capture or sync pending local records.</p>
+        </button>
+
+        <button onclick="openSOSModal()" class="p-5 rounded-2xl border border-rose-500/35 bg-rose-500/10 hover:bg-rose-500/15 text-left space-y-2 transition sm:col-span-2">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0">
+              <i data-lucide="siren" class="w-5 h-5"></i>
+            </div>
+            <div>
+              <div class="font-bold text-sm text-rose-600 dark:text-rose-400">1-Tap 108 Ambulance &amp; District Escalation</div>
+              <p class="text-xs text-[var(--text-2)]">Immediately transfers ABDM health records to District Hospital Emergency.</p>
+            </div>
+          </div>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-semibold">My High-Risk Home Visits</h3>
+          <span class="font-mono text-[11px] text-[var(--text-3)]">Tap to mark completed</span>
+        </div>
+        <div id="ashaFollowupList" class="divide-y divide-[var(--border)] border border-[var(--border)] rounded-xl bg-[var(--bg)]"></div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-md grid grid-cols-5 h-15">
+    <button onclick="switchView('queue')" data-view="queue" class="mobile-nav-btn active flex flex-col items-center justify-center py-2 text-[10px] gap-1 text-[var(--text-2)]">
+      <i data-lucide="stethoscope" class="w-4 h-4"></i><span>Queue</span>
+    </button>
+    <button onclick="switchView('referrals')" data-view="referrals" class="mobile-nav-btn flex flex-col items-center justify-center py-2 text-[10px] gap-1 text-[var(--text-2)]">
+      <i data-lucide="git-branch" class="w-4 h-4"></i><span>Referrals</span>
+    </button>
+    <button onclick="switchView('followups')" data-view="followups" class="mobile-nav-btn flex flex-col items-center justify-center py-2 text-[10px] gap-1 text-[var(--text-2)]">
+      <i data-lucide="calendar-heart" class="w-4 h-4"></i><span>Visits</span>
+    </button>
+    <button onclick="switchView('inventory')" data-view="inventory" class="mobile-nav-btn flex flex-col items-center justify-center py-2 text-[10px] gap-1 text-[var(--text-2)]">
+      <i data-lucide="pill" class="w-4 h-4"></i><span>Stock</span>
+    </button>
+    <button onclick="switchView('quality')" data-view="quality" class="mobile-nav-btn flex flex-col items-center justify-center py-2 text-[10px] gap-1 text-[var(--text-2)]">
+      <i data-lucide="bar-chart-3" class="w-4 h-4"></i><span>Quality</span>
+    </button>
+  </nav>
+
+  <!-- SLIDE-OVER DRAWER (EHR & Teleconsult) -->
+  <div id="sideDrawer" class="fixed inset-0 z-40 hidden">
+    <div onclick="closeDrawer()" class="absolute inset-0 bg-black/40 backdrop-blur-[2px]"></div>
+    <div class="drawer-panel absolute right-0 top-0 h-full w-full max-w-xl bg-[var(--bg)] border-l border-[var(--border)] shadow-2xl flex flex-col">
+      <div class="h-14 px-6 border-b border-[var(--border)] flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <h2 id="drawerTitle" class="font-semibold text-sm">Patient Record</h2>
+          <span id="drawerBadge" class="font-mono text-[11px] px-2 py-0.5 rounded bg-[var(--bg-hover)] text-[var(--text-2)]"></span>
+        </div>
+        <button onclick="closeDrawer()" class="p-1.5 rounded-lg hover:bg-[var(--bg-hover)] text-[var(--text-2)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="drawerBody" class="flex-1 overflow-y-auto p-6 space-y-5"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: DIGITAL TRIAGE WITH LIVE SEVERITY METER + VOICE -->
+  <div id="triageModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="w-full max-w-lg rounded-xl bg-[var(--bg)] border border-[var(--border)] shadow-2xl p-6 space-y-4 max-h-[90vh] overflow-y-auto view-animate">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-semibold text-base">Digital Triage Intake</h3>
+          <p class="text-xs text-[var(--text-3)]">Live clinical auto-triage · Voice &amp; offline ready</p>
+        </div>
+        <button onclick="closeModal('triageModal')" class="p-1.5 rounded-lg hover:bg-[var(--bg-hover)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="p-3 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border)] flex items-center justify-between">
+        <span class="text-xs text-[var(--text-2)] font-medium">Predicted Triage Priority</span>
+        <span id="livePriorityBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold pill-routine transition-all">Routine</span>
+      </div>
+
+      <form id="triageForm" onsubmit="submitTriage(event)" oninput="updateLiveSeverity()" class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-[var(--text-2)] mb-1">Patient Name *</label><input name="name" required placeholder="e.g., Meena Kumari" class="input-clean" /></div>
+          <div><label class="block text-[var(--text-2)] mb-1">ABDM ID (Optional)</label><input name="abdm_id" placeholder="Auto-generated" class="input-clean font-mono" /></div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div><label class="block text-[var(--text-2)] mb-1">Age *</label><input name="age" type="number" required value="30" class="input-clean" /></div>
+          <div><label class="block text-[var(--text-2)] mb-1">Sex</label><select name="sex" class="input-clean"><option value="F">Female</option><option value="M">Male</option></select></div>
+          <div><label class="block text-[var(--text-2)] mb-1">Risk</label><select name="risk_category" class="input-clean"><option>Routine</option><option>Maternal</option><option>Cardiac</option><option>Child</option><option>Chronic</option></select></div>
+        </div>
+        <div class="grid grid-cols-4 gap-2">
+          <div><label class="block text-[var(--text-2)] mb-1">BP Sys</label><input name="bp_sys" type="number" placeholder="120" class="input-clean font-mono" /></div>
+          <div><label class="block text-[var(--text-2)] mb-1">BP Dia</label><input name="bp_dia" type="number" placeholder="80" class="input-clean font-mono" /></div>
+          <div><label class="block text-[var(--text-2)] mb-1">SpO2 %</label><input name="spo2" type="number" placeholder="98" class="input-clean font-mono" /></div>
+          <div><label class="block text-[var(--text-2)] mb-1">Temp °F</label><input name="temp_f" type="number" step="0.1" placeholder="98.6" class="input-clean font-mono" /></div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block text-[var(--text-2)] mb-1">Village</label><input name="village" value="Belpur" class="input-clean" /></div>
+          <div><label class="block text-[var(--text-2)] mb-1">ASHA / Worker</label><input name="worker" value="ASHA Meera" class="input-clean" /></div>
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-[var(--text-2)]">Chief Complaint *</label>
+            <button type="button" id="voiceMicBtn" onclick="startVoiceTriage()" class="flex items-center gap-1 px-2 py-0.5 rounded-md border border-[var(--border)] text-[11px] text-[var(--text-2)] hover:text-[var(--text)] transition">
+              <i data-lucide="mic" class="w-3 h-3"></i> <span>Voice Dictate</span>
+            </button>
+          </div>
+          <textarea name="complaint" required rows="2" placeholder="Try 'chest tightness' or BP 155/98 to trigger Urgent..." class="input-clean"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('triageModal')" class="px-4 py-2 rounded-lg border border-[var(--border)] text-[var(--text-2)]">Cancel</button>
+          <button type="submit" class="btn-primary px-5 py-2 rounded-lg font-semibold">Log Triage</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PRINTABLE ABDM QR & DIGITAL RX SLIP -->
+  <div id="rxPrintModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/55 backdrop-blur-xs p-4">
+    <div class="w-full max-w-lg rounded-xl bg-[var(--bg)] border border-[var(--border)] shadow-2xl overflow-hidden view-animate">
+      <div class="px-5 py-3.5 border-b border-[var(--border)] flex items-center justify-between no-print">
+        <span class="font-semibold text-sm">ABDM Interoperable Digital Rx &amp; QR Card</span>
+        <button onclick="closeModal('rxPrintModal')" class="p-1.5 rounded-lg hover:bg-[var(--bg-hover)]"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="printSlipArea" class="p-6 space-y-4 text-xs bg-white text-zinc-950"></div>
+      <div class="px-5 py-3.5 border-t border-[var(--border)] flex justify-end gap-2 no-print">
+        <button onclick="closeModal('rxPrintModal')" class="px-4 py-2 rounded-lg border border-[var(--border)] text-xs">Close</button>
+        <button onclick="window.print()" class="btn-primary px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+          <i data-lucide="printer" class="w-3.5 h-3.5"></i> Print / Save PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: COMMAND PALETTE (Ctrl+K) -->
+  <div id="cmdModal" class="fixed inset-0 z-50 hidden items-start justify-center pt-24 bg-black/50 backdrop-blur-xs p-4">
+    <div class="w-full max-w-md rounded-xl bg-[var(--bg)] border border-[var(--border)] shadow-2xl overflow-hidden view-animate">
+      <div class="flex items-center px-4 border-b border-[var(--border)]">
+        <i data-lucide="search" class="w-4 h-4 text-[var(--text-3)]"></i>
+        <input id="cmdInput" type="text" placeholder="Type a command or patient name..." class="w-full px-3 py-3.5 bg-transparent text-sm outline-none" />
+        <button onclick="closeModal('cmdModal')" class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-hover)] text-[var(--text-3)]">ESC</button>
+      </div>
+      <div id="cmdResults" class="max-h-72 overflow-y-auto p-2 space-y-1 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: EMERGENCY SOS -->
+  <div id="sosModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-xs p-4">
+    <div class="w-full max-w-md rounded-xl bg-[var(--bg)] border border-rose-500/40 shadow-2xl p-6 space-y-4 view-animate">
+      <div class="flex items-center gap-2 text-rose-500 font-semibold text-sm">
+        <i data-lucide="siren" class="w-4 h-4"></i> Emergency District Hospital Escalation
+      </div>
+      <p class="text-xs text-[var(--text-2)]">Transfers longitudinal ABDM health records immediately and dispatches a 108 ambulance.</p>
+      <select id="sosPatientSelect" class="input-clean"></select>
+      <div class="flex justify-end gap-2">
+        <button onclick="closeModal('sosModal')" class="px-4 py-2 rounded-lg border border-[var(--border)] text-xs">Cancel</button>
+        <button onclick="triggerSOS()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold">Dispatch 108 &amp; Escalate</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="fixed bottom-20 lg:bottom-5 right-5 z-50 space-y-2"></div>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
