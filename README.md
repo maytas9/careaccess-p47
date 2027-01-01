@@ -4,7 +4,7 @@ An offline-capable rural public healthcare coordination platform connecting **Vi
 
 Built for **Problem Statement [P47]** (MedTech & Public Health Infrastructure) by **Team 4**.
 
-- **Live Demo:** https://ais-pre-6kc4x7amxvjmiqwl3rqjc7-1048110434147.asia-southeast1.run.app
+- **Live Demo:** https://careaccess-p47.onrender.com
 - **Repository:** https://github.com/maytas9/careaccess-p47
 
 ---
