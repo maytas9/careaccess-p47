@@ -896,15 +896,16 @@ function renderQuality() {
     const trends = q.trends_7d || [];
     const maxTotal = Math.max(...trends.map((d) => d.total || 0), 1);
     trendBox.innerHTML = trends
-      .map((d) => {
+      .map((d, idx) => {
         const totalPct = Math.max(8, Math.round(((d.total || 0) / maxTotal) * 100));
         const urgentPct = d.urgent ? Math.max(6, Math.round(((d.urgent || 0) / maxTotal) * 100)) : 0;
+        const delay = idx * 55;
         return `
           <div class="flex-1 flex flex-col items-center gap-1.5 h-full justify-end min-w-0">
             <div class="font-mono text-[10.5px] text-[var(--text-2)] tabular-nums">${d.total || 0}</div>
             <div class="w-full max-w-[44px] flex-1 flex items-end justify-center gap-1">
-              <div class="w-3 sm:w-4 rounded-t ${d.is_today ? "bg-[var(--accent)]" : "bg-[var(--accent)]/60"}" style="height:${totalPct}%" title="${esc(d.label)}: ${d.total} total"></div>
-              <div class="w-2.5 sm:w-3 rounded-t bg-red-600/90" style="height:${urgentPct}%" title="${esc(d.label)}: ${d.urgent} urgent"></div>
+              <div class="w-3 sm:w-4 rounded-t chart-bar-up ${d.is_today ? "bg-[var(--accent)]" : "bg-[var(--accent)]/60"}" style="height:${totalPct}%; animation-delay:${delay}ms" title="${esc(d.label)}: ${d.total} total"></div>
+              <div class="w-2.5 sm:w-3 rounded-t chart-bar-up bg-red-600/90" style="height:${urgentPct}%; animation-delay:${delay + 45}ms" title="${esc(d.label)}: ${d.urgent} urgent"></div>
             </div>
             <div class="font-mono text-[10.5px] truncate ${d.is_today ? "font-bold text-[var(--text)]" : "text-[var(--text-3)]"}">${esc(d.label)}</div>
           </div>`;
@@ -925,9 +926,10 @@ function renderQuality() {
       Routine: "#15803d",
     };
     cohortBox.innerHTML = cohorts
-      .map((item) => {
+      .map((item, idx) => {
         const pct = Math.round(((item.count || 0) / totalCohorts) * 100);
         const barColor = cohortColors[item.cohort] || "var(--accent)";
+        const delay = idx * 65;
         return `
           <div class="space-y-1">
             <div class="flex items-center justify-between text-xs">
@@ -935,7 +937,7 @@ function renderQuality() {
               <span class="font-mono text-[11px] text-[var(--text-2)] tabular-nums">${item.count} (${pct}%)</span>
             </div>
             <div class="h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
-              <div class="h-full rounded-full" style="width:${pct}%; background:${barColor}"></div>
+              <div class="h-full rounded-full chart-bar-right" style="width:${pct}%; background:${barColor}; animation-delay:${delay}ms"></div>
             </div>
           </div>`;
       })

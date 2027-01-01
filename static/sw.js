@@ -1,4 +1,4 @@
-const CACHE_NAME = "careaccess-p47-v4";
+const CACHE_NAME = "careaccess-p47-v5";
 const SHELL_ASSETS = [
   "/",
   "/dashboard",

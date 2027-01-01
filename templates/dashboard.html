@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -130,7 +130,7 @@
           <span id="alertsBellCount" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white font-mono text-[10px] font-bold flex items-center justify-center">0</span>
         </button>
 
-        <button type="button" onclick="openTriageModal()" class="btn-accent px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0">
+        <button type="button" onclick="openTriageModal()" class="btn-accent btn-sheen px-3.5 py-2 rounded-lg text-xs flex items-center gap-1.5 whitespace-nowrap shrink-0">
           <i data-lucide="plus" class="w-3.5 h-3.5"></i>
           <span data-i18n="new_triage">New Triage</span>
         </button>
@@ -168,29 +168,29 @@
     <div id="doctorWorkspace" class="flex-1 flex flex-col">
       <!-- Flat Tabular KPI Strip -->
       <section class="grid grid-cols-2 sm:grid-cols-5 border-b border-[var(--border)] bg-[var(--surface)] divide-x divide-[var(--border)]">
-        <div class="px-4 sm:px-6 py-4">
+        <div class="px-4 sm:px-6 py-4 kpi-cell">
           <div class="text-xs text-[var(--text-3)]" data-i18n="kpi_consults">Consults Today</div>
           <div class="flex items-baseline gap-2 mt-1">
             <span id="kpiTeleconsults" class="font-mono text-2xl font-semibold">0</span>
             <span id="kpiCompletedSub" class="text-[11px] text-[var(--text-3)]">0 closed</span>
           </div>
         </div>
-        <div class="px-4 sm:px-6 py-4">
+        <div class="px-4 sm:px-6 py-4 kpi-cell">
           <div class="text-xs text-[var(--text-3)]" data-i18n="kpi_waiting">Waiting Queue</div>
           <div class="flex items-baseline gap-2 mt-1">
             <span id="kpiWaiting" class="font-mono text-2xl font-semibold">0</span>
             <span id="kpiUrgentSub" class="text-[11px] sev-urgent">0 urgent</span>
           </div>
         </div>
-        <div class="px-4 sm:px-6 py-4">
+        <div class="px-4 sm:px-6 py-4 kpi-cell">
           <div class="text-xs text-[var(--text-3)]" data-i18n="kpi_referrals">Active Referrals</div>
           <div id="kpiReferrals" class="font-mono text-2xl font-semibold mt-1">0</div>
         </div>
-        <div class="px-4 sm:px-6 py-4">
+        <div class="px-4 sm:px-6 py-4 kpi-cell">
           <div class="text-xs text-[var(--text-3)]" data-i18n="kpi_followups">Pending Follow-Ups</div>
           <div id="kpiFollowups" class="font-mono text-2xl font-semibold mt-1">0</div>
         </div>
-        <div class="px-4 sm:px-6 py-4 col-span-2 sm:col-span-1">
+        <div class="px-4 sm:px-6 py-4 col-span-2 sm:col-span-1 kpi-cell">
           <div class="text-xs text-[var(--text-3)]" data-i18n="kpi_stock">Stock Readiness</div>
           <div class="flex items-baseline gap-2 mt-1">
             <span id="kpiStock" class="font-mono text-2xl font-semibold">0%</span>
@@ -233,6 +233,12 @@
                   <path d="M 105 124 Q 220 124 340 78" fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-opacity="0.65" class="corridor-flow" />
                   <path d="M 340 78 L 575 78" fill="none" stroke="var(--priority)" stroke-width="2" stroke-opacity="0.8" class="corridor-flow" />
 
+                  <circle r="3.5" fill="var(--accent)" opacity="0.85">
+                    <animateMotion dur="3.6s" repeatCount="indefinite" path="M 105 78 L 340 78 L 575 78" />
+                  </circle>
+                  <circle r="3" fill="var(--urgent)" opacity="0.75">
+                    <animateMotion dur="4.2s" begin="1.4s" repeatCount="indefinite" path="M 105 32 Q 220 32 340 78" />
+                  </circle>
                   <circle id="sosPulseDot" r="5" fill="#b91c1c" opacity="0">
                     <animateMotion id="sosMotion" dur="2s" repeatCount="3" begin="indefinite" path="M 105 32 Q 220 32 340 78 L 575 78" />
                   </circle>
@@ -459,14 +465,14 @@
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <button type="button" onclick="openTriageModal()" class="p-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-left space-y-2 transition">
+        <button type="button" onclick="openTriageModal()" class="p-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--accent)] text-left space-y-2 motion-card">
           <div class="text-sm font-bold flex items-center gap-2 text-[var(--accent)]">
             <i data-lucide="mic" class="w-4 h-4"></i> <span data-i18n="asha_log_btn">Log Patient or Voice Triage</span>
           </div>
           <p class="text-xs text-[var(--text-2)] leading-relaxed">Record BP, SpO2, Temp, and dictate complaints. Automatically saves locally if offline.</p>
         </button>
 
-        <button type="button" onclick="toggleOfflineMode()" class="p-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-left space-y-2 transition">
+        <button type="button" onclick="toggleOfflineMode()" class="p-6 rounded-xl border border-[var(--border)] bg-[var(--surface)] hover:border-[var(--border-strong)] text-left space-y-2 motion-card">
           <div class="text-sm font-bold flex items-center justify-between gap-2">
             <span class="flex items-center gap-2"><i data-lucide="wifi-off" class="w-4 h-4 text-[var(--text-2)]"></i> <span data-i18n="asha_offline_btn">Offline Sync Mode</span></span>
             <span id="ashaOfflineStatus" class="font-mono text-xs sev-routine">ONLINE</span>
@@ -474,13 +480,13 @@
           <p class="text-xs text-[var(--text-2)] leading-relaxed">Toggle disconnected village capture or push queued records to PHC Gaganpur.</p>
         </button>
 
-        <div class="sm:col-span-2 rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface)] grid grid-cols-1 sm:grid-cols-12 items-stretch">
-          <div class="sm:col-span-4 aspect-[16/9] sm:aspect-auto bg-[var(--surface-muted)]">
+        <div class="sm:col-span-2 rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface)] grid grid-cols-1 sm:grid-cols-12 items-stretch motion-card">
+          <div class="sm:col-span-4 aspect-[16/9] sm:aspect-auto bg-[var(--surface-muted)] overflow-hidden">
             <img
               src="/src/assets/images/district_ambulance_referral_1798787872690.jpg"
               alt="District Hospital emergency ambulance standby"
               referrerpolicy="no-referrer"
-              class="w-full h-full object-cover"
+              class="w-full h-full object-cover ken-burns-slow card-zoom"
               onerror="this.style.display='none';"
             />
           </div>

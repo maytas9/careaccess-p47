@@ -211,20 +211,81 @@ body {
   color: var(--text);
 }
 
-/* Drawer Motion */
+/* Drawer Motion (Silky Spring Curve) */
 .drawer-panel {
   transform: translateX(100%);
-  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 .drawer-open .drawer-panel {
   transform: translateX(0);
 }
 
+/* Modal Spring Entrance */
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+div[id$="Modal"].flex > div {
+  animation: modalPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Smooth Global Scroll */
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 72px;
+}
+
+#drawerBody,
+#alertsList,
+#auditLogList,
+#facilityQuickGrid {
+  scroll-behavior: smooth;
+}
+
+/* Top Scroll Progress Hairline */
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 2.5px;
+  width: 0%;
+  z-index: 60;
+  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #0ea5e9));
+  transform-origin: left center;
+  pointer-events: none;
+  transition: width 0.08s linear;
+}
+
+/* Soft Scroll Reveal Choreography */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 80ms; }
+.reveal-delay-2 { transition-delay: 160ms; }
+.reveal-delay-3 { transition-delay: 240ms; }
+.reveal-delay-4 { transition-delay: 320ms; }
+
 /* View Transition */
 @keyframes fadeSlide {
   from {
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -232,7 +293,147 @@ body {
   }
 }
 .view-enter {
-  animation: fadeSlide 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: fadeSlide 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Subtle Continuous Ken Burns Motion (GIF-like Photo Depth) */
+@keyframes kenBurnsSlow {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  100% {
+    transform: scale(1.065) translate3d(-1.2%, -0.8%, 0);
+  }
+}
+.ken-burns-slow {
+  animation: kenBurnsSlow 18s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+/* Gentle Hover Card Lift + Image Glide */
+.motion-card {
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.24s ease,
+    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.motion-card:hover {
+  transform: translateY(-3px);
+  border-color: var(--border-strong);
+  box-shadow: 0 14px 30px -18px rgba(15, 26, 23, 0.22);
+}
+html.dark .motion-card:hover {
+  box-shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.55);
+}
+.motion-card img.card-zoom {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.motion-card:hover img.card-zoom {
+  transform: scale(1.045);
+}
+
+/* Subtle Light Sweep on Accent CTA */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.22) 50%, transparent 75%);
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.btn-sheen:hover::after {
+  transform: translateX(120%);
+}
+
+/* Animated Workflow Reel Progress Bar */
+@keyframes reelProgress {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+.reel-progress-fill {
+  height: 100%;
+  background-color: var(--accent);
+  border-radius: 999px;
+  animation: reelProgress 3.4s linear forwards;
+}
+
+/* Reel Stage Crossfade */
+@keyframes reelStageIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.reel-stage-enter {
+  animation: reelStageIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Ambient Hero Float for Live Card */
+@keyframes floatGentle {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+.float-gentle {
+  animation: floatGentle 5.5s ease-in-out infinite;
+}
+.glass-surface {
+  background-color: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid color-mix(in srgb, var(--border-strong) 55%, rgba(255, 255, 255, 0.25));
+}
+
+/* Smooth Animated Chart Bars */
+@keyframes barGrowUp {
+  from {
+    transform: scaleY(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+.chart-bar-up {
+  transform-origin: bottom center;
+  animation: barGrowUp 0.62s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes barGrowRight {
+  from {
+    transform: scaleX(0);
+    opacity: 0.4;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+.chart-bar-right {
+  transform-origin: left center;
+  animation: barGrowRight 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Smooth KPI Hover Accent */
+.kpi-cell {
+  transition: background-color 0.2s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.kpi-cell:hover {
+  background-color: var(--surface-muted);
+}
+
+/* Subtle Triage Score Meter */
+.score-meter-fill {
+  transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
 }
 
 /* Network flow line */
@@ -272,7 +473,7 @@ body {
 
 /* Ring Chart */
 .ring-progress {
-  transition: stroke-dashoffset 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1);
   transform: rotate(-90deg);
   transform-origin: 50% 50%;
 }
@@ -313,6 +514,13 @@ body {
 
 /* Reduced Motion Compliance */
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

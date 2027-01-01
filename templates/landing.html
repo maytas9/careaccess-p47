@@ -31,7 +31,8 @@
     }
   </script>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col overflow-x-clip">
+  <div id="scrollProgressBar" class="scroll-progress" aria-hidden="true"></div>
 
   <!-- Strict 3-Zone Top Bar -->
   <header class="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--bg)]/95 backdrop-blur-md">
@@ -74,7 +75,7 @@
               An offline-capable clinical workspace for ASHA workers, PHC physicians, and district specialists—featuring explainable rule-based triage, low-bandwidth consultation notes, 4-stage referral tracking, and ABDM-aligned FHIR exports.
             </p>
             <div class="flex flex-wrap items-center gap-5 pt-2">
-              <a href="/dashboard" class="btn-accent px-6 py-3 rounded-lg text-sm whitespace-nowrap shrink-0">
+              <a href="/dashboard" class="btn-accent btn-sheen px-6 py-3 rounded-lg text-sm whitespace-nowrap shrink-0">
                 Launch Live Hub
               </a>
               <a href="#triage-lab" class="text-sm font-semibold text-[var(--text)] hover:text-[var(--accent)] underline underline-offset-4 transition whitespace-nowrap shrink-0">
@@ -83,41 +84,94 @@
             </div>
           </div>
 
-          <!-- Editorial Photo Column -->
+          <!-- Editorial Photo Column with Subtle Ken Burns Motion & Live Animated Reel Preview -->
           <div class="lg:col-span-6 flex">
-            <div class="relative w-full aspect-[16/10] lg:aspect-auto lg:min-h-[380px] rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface-muted)]">
+            <div class="relative w-full aspect-[16/10] lg:aspect-auto lg:min-h-[395px] rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--surface-muted)]">
               <img
                 src="/src/assets/images/hero_rural_clinic_1798786681822.jpg"
                 alt="Physician and frontline health worker reviewing digital patient records in a rural Primary Health Centre"
                 referrerpolicy="no-referrer"
-                class="w-full h-full object-cover"
+                data-parallax="0.05"
+                class="w-full h-full object-cover ken-burns-slow"
                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
               />
               <div class="hidden absolute inset-0 items-center justify-center p-8 text-center bg-gradient-to-br from-[var(--surface-muted)] to-[var(--accent-soft)]">
                 <p class="text-sm font-semibold text-[var(--text-2)]">PHC Gaganpur Consultation Room</p>
               </div>
-              <div class="absolute inset-x-0 bottom-0 p-5 bg-gradient-to-t from-black/75 via-black/35 to-transparent text-white">
-                <p class="text-xs font-medium text-white/85">PHC Gaganpur Hub · Assisted Intake &amp; Digital Record Continuity</p>
+              <div class="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent pointer-events-none"></div>
+
+              <!-- Compact GIF-like Auto-Cycling Workflow Preview Card -->
+              <div class="absolute inset-x-4 bottom-4 rounded-xl glass-surface p-3.5 shadow-xl float-gentle">
+                <div class="flex items-center justify-between gap-2 text-[10.5px] font-mono text-[var(--text-3)] mb-1.5">
+                  <span id="heroReelStepLabel" class="font-semibold text-[var(--accent)]">01 / 04 · SUB-CENTRE INTAKE</span>
+                  <button type="button" id="heroReelToggle" onclick="toggleHeroReel()" class="text-[var(--text-2)] hover:text-[var(--text)] underline underline-offset-2 transition">Pause</button>
+                </div>
+                <div id="heroReelContent" class="reel-stage-enter flex items-center justify-between gap-3">
+                  <div class="min-w-0">
+                    <div id="heroReelTitle" class="text-xs font-bold text-[var(--text)] truncate">Belpur SC logs maternal vitals offline</div>
+                    <div id="heroReelDetail" class="font-mono text-[11px] text-[var(--text-2)] truncate mt-0.5">BP 156/100 · HR 106 · SpO2 94% · Auto-queued</div>
+                  </div>
+                  <span id="heroReelTag" class="font-mono text-[10.5px] font-semibold sev-priority whitespace-nowrap shrink-0">Syncing</span>
+                </div>
+                <div class="mt-2.5 grid grid-cols-4 gap-1.5" aria-label="Workflow preview stages">
+                  <button type="button" onclick="jumpHeroReel(0)" class="h-1 rounded-full bg-[var(--border)] overflow-hidden text-left" aria-label="Stage 1"><div id="reelBar0" class="h-full w-0 bg-[var(--accent)] rounded-full"></div></button>
+                  <button type="button" onclick="jumpHeroReel(1)" class="h-1 rounded-full bg-[var(--border)] overflow-hidden text-left" aria-label="Stage 2"><div id="reelBar1" class="h-full w-0 bg-[var(--accent)] rounded-full"></div></button>
+                  <button type="button" onclick="jumpHeroReel(2)" class="h-1 rounded-full bg-[var(--border)] overflow-hidden text-left" aria-label="Stage 3"><div id="reelBar2" class="h-full w-0 bg-[var(--accent)] rounded-full"></div></button>
+                  <button type="button" onclick="jumpHeroReel(3)" class="h-1 rounded-full bg-[var(--border)] overflow-hidden text-left" aria-label="Stage 4"><div id="reelBar3" class="h-full w-0 bg-[var(--accent)] rounded-full"></div></button>
+                </div>
               </div>
             </div>
           </div>
         </div>
 
+        <!-- Animated Corridor Signal Strip -->
+        <div class="mt-10 rounded-xl border border-[var(--border)] bg-[var(--bg)] px-5 py-4 reveal">
+          <div class="grid grid-cols-1 md:grid-cols-12 items-center gap-4">
+            <div class="md:col-span-3">
+              <div class="font-mono text-[11px] font-semibold text-[var(--accent)]">Live Care Loop</div>
+              <div class="text-xs text-[var(--text-2)] mt-0.5">Continuous Sub-Centre → PHC → District handoff</div>
+            </div>
+            <div class="md:col-span-9">
+              <svg viewBox="0 0 760 72" class="w-full h-16 select-none" aria-label="Animated patient data flow from sub-centre to district hospital">
+                <path id="landingFlowPath1" d="M 88 36 L 372 36" fill="none" stroke="var(--accent)" stroke-width="2" stroke-opacity="0.45" class="corridor-flow" />
+                <path id="landingFlowPath2" d="M 388 36 L 672 36" fill="none" stroke="var(--priority)" stroke-width="2" stroke-opacity="0.55" class="corridor-flow" />
+                <circle r="4.5" fill="var(--accent)">
+                  <animateMotion dur="3.2s" repeatCount="indefinite" path="M 88 36 L 372 36" />
+                </circle>
+                <circle r="4.5" fill="var(--urgent)">
+                  <animateMotion dur="3.2s" begin="1.6s" repeatCount="indefinite" path="M 388 36 L 672 36" />
+                </circle>
+                <rect x="12" y="14" width="152" height="44" rx="9" fill="var(--surface)" stroke="var(--border-strong)" />
+                <text x="88" y="33" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">Village Sub-Centre</text>
+                <text x="88" y="48" text-anchor="middle" fill="var(--text-3)" font-size="9.5">Offline Intake · Voice</text>
+
+                <rect x="304" y="14" width="152" height="44" rx="9" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.5" />
+                <text x="380" y="33" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">PHC Gaganpur Hub</text>
+                <text x="380" y="48" text-anchor="middle" fill="var(--text-3)" font-size="9.5">Triage · Live Rx Stock</text>
+
+                <rect x="596" y="14" width="152" height="44" rx="9" fill="var(--surface)" stroke="var(--priority)" stroke-width="1.5" />
+                <text x="672" y="33" text-anchor="middle" fill="var(--text)" font-size="11.5" font-weight="700">District Hospital</text>
+                <text x="672" y="48" text-anchor="middle" fill="var(--text-3)" font-size="9.5">108 SOS · ABDM FHIR</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
         <!-- Full-Width 4-Column Architectural Strip -->
-        <div class="mt-14 pt-8 border-t border-[var(--border)] grid grid-cols-2 lg:grid-cols-4 gap-8">
-          <div>
+        <div class="mt-10 pt-8 border-t border-[var(--border)] grid grid-cols-2 lg:grid-cols-4 gap-8">
+          <div class="reveal">
             <div class="font-mono text-2xl font-semibold text-[var(--text)]">3 Tiers</div>
             <p class="text-xs text-[var(--text-2)] mt-1">Village Sub-Centre, PHC Hub, and District Hospital</p>
           </div>
-          <div>
+          <div class="reveal reveal-delay-1">
             <div class="font-mono text-2xl font-semibold text-[var(--text)]">6 Rules</div>
             <p class="text-xs text-[var(--text-2)] mt-1">Transparent vital thresholds plus red-flag symptoms</p>
           </div>
-          <div>
+          <div class="reveal reveal-delay-2">
             <div class="font-mono text-2xl font-semibold text-[var(--text)]">350 kbps</div>
             <p class="text-xs text-[var(--text-2)] mt-1">Offline queue capture with low-bandwidth batch sync</p>
           </div>
-          <div>
+          <div class="reveal reveal-delay-3">
             <div class="font-mono text-2xl font-semibold text-[var(--text)]">FHIR R4</div>
             <p class="text-xs text-[var(--text-2)] mt-1">Exportable ABDM bundles and printable QR Rx slips</p>
           </div>
@@ -127,7 +181,7 @@
 
     <!-- Live Explainable Triage Lab (Calls real POST /api/triage/preview) -->
     <section id="triage-lab" class="border-b border-[var(--border)] bg-[var(--bg)] py-20">
-      <div class="max-w-6xl mx-auto px-6 space-y-10">
+      <div class="max-w-6xl mx-auto px-6 space-y-10 reveal">
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div class="space-y-2 max-w-2xl">
             <p class="text-xs font-medium text-[var(--accent)]">Live Server Evaluation</p>
@@ -201,15 +255,20 @@
           </div>
 
           <!-- Output Assessment Column -->
-          <div id="labResultCard" class="lg:col-span-5 rounded-xl p-6 space-y-5 callout-urgent">
-            <div class="flex items-start justify-between gap-4 border-b border-[var(--border)]/70 pb-4">
-              <div>
-                <p id="labOutKicker" class="text-xs text-[var(--text-2)] font-medium">Computed Triage Priority</p>
-                <div id="labPriorityText" class="text-2xl font-extrabold mt-0.5 sev-urgent">Urgent</div>
+          <div id="labResultCard" class="lg:col-span-5 rounded-xl p-6 space-y-5 callout-urgent transition-all duration-300">
+            <div class="space-y-3 border-b border-[var(--border)]/70 pb-4">
+              <div class="flex items-start justify-between gap-4">
+                <div>
+                  <p id="labOutKicker" class="text-xs text-[var(--text-2)] font-medium">Computed Triage Priority</p>
+                  <div id="labPriorityText" class="text-2xl font-extrabold mt-0.5 sev-urgent transition-colors duration-300">Urgent</div>
+                </div>
+                <div class="text-right font-mono">
+                  <div class="text-[11px] text-[var(--text-2)]">Severity Score</div>
+                  <div id="labScoreText" class="text-xl font-semibold text-[var(--text)]">7 / 10</div>
+                </div>
               </div>
-              <div class="text-right font-mono">
-                <div class="text-[11px] text-[var(--text-2)]">Severity Score</div>
-                <div id="labScoreText" class="text-xl font-semibold text-[var(--text)]">7 / 10</div>
+              <div class="h-1.5 rounded-full bg-[var(--border)] overflow-hidden">
+                <div id="labScoreBar" class="h-full rounded-full score-meter-fill" style="width: 70%; background: var(--urgent);"></div>
               </div>
             </div>
 
@@ -255,13 +314,13 @@
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <!-- Featured Wide Card 1 with Photography -->
-          <article class="md:col-span-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] overflow-hidden grid grid-cols-1 sm:grid-cols-12">
-            <div class="sm:col-span-5 aspect-[4/3] sm:aspect-auto bg-[var(--surface-muted)]">
+          <article class="md:col-span-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] overflow-hidden grid grid-cols-1 sm:grid-cols-12 motion-card reveal">
+            <div class="sm:col-span-5 aspect-[4/3] sm:aspect-auto bg-[var(--surface-muted)] overflow-hidden">
               <img
                 src="/src/assets/images/field_asha_tablet_1798786683398.jpg"
                 alt="Frontline health worker holding a tablet at a village health sub-centre"
                 referrerpolicy="no-referrer"
-                class="w-full h-full object-cover"
+                class="w-full h-full object-cover card-zoom"
               />
             </div>
             <div class="sm:col-span-7 p-6 flex flex-col justify-between space-y-4">
@@ -277,7 +336,7 @@
           </article>
 
           <!-- Compact Card 2 -->
-          <article class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-6 flex flex-col justify-between space-y-4">
+          <article class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-6 flex flex-col justify-between space-y-4 motion-card reveal reveal-delay-1">
             <div class="space-y-2">
               <p class="text-xs font-mono text-[var(--text-3)]">02 · Transparent Escalation</p>
               <h3 class="text-lg font-bold tracking-tight">Explainable triage rules and 4-stage referral tracking.</h3>
@@ -289,7 +348,7 @@
           </article>
 
           <!-- Compact Card 3 -->
-          <article class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-6 flex flex-col justify-between space-y-4">
+          <article class="rounded-xl border border-[var(--border)] bg-[var(--bg)] p-6 flex flex-col justify-between space-y-4 motion-card reveal">
             <div class="space-y-2">
               <p class="text-xs font-mono text-[var(--text-3)]">03 · Facility Readiness</p>
               <h3 class="text-lg font-bold tracking-tight">Live medicine stock, lab kits, and CSV clinic registers.</h3>
@@ -301,7 +360,7 @@
           </article>
 
           <!-- Featured Wide Card 4 with Photography -->
-          <article class="md:col-span-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] overflow-hidden grid grid-cols-1 sm:grid-cols-12">
+          <article class="md:col-span-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] overflow-hidden grid grid-cols-1 sm:grid-cols-12 motion-card reveal reveal-delay-1">
             <div class="sm:col-span-7 p-6 flex flex-col justify-between space-y-4 order-2 sm:order-1">
               <div class="space-y-2">
                 <p class="text-xs font-mono text-[var(--text-3)]">04 · Teleconsult &amp; ABDM Continuity</p>
@@ -312,19 +371,19 @@
               </div>
               <div class="text-xs text-[var(--text-3)]">SOAP templates · Optional Jitsi video · QR Rx slips</div>
             </div>
-            <div class="sm:col-span-5 aspect-[4/3] sm:aspect-auto bg-[var(--surface-muted)] order-1 sm:order-2">
+            <div class="sm:col-span-5 aspect-[4/3] sm:aspect-auto bg-[var(--surface-muted)] order-1 sm:order-2 overflow-hidden">
               <img
                 src="/src/assets/images/teleconsult_hub_1798786682506.jpg"
                 alt="Teleconsultation desk with monitor, stethoscope, and blood pressure cuff"
                 referrerpolicy="no-referrer"
-                class="w-full h-full object-cover"
+                class="w-full h-full object-cover card-zoom"
               />
             </div>
           </article>
         </div>
 
         <!-- 3-Tier Editorial Flow -->
-        <div class="pt-10 border-t border-[var(--border)] grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div class="pt-10 border-t border-[var(--border)] grid grid-cols-1 md:grid-cols-3 gap-8 reveal">
           <div class="space-y-2">
             <div class="font-mono text-xs text-[var(--accent)] font-semibold">Step 01</div>
             <h3 class="text-base font-bold">Village Sub-Centre</h3>
@@ -349,16 +408,16 @@
         </div>
 
         <!-- District Hospital Emergency Continuum Banner -->
-        <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch">
-          <div class="lg:col-span-7 relative aspect-[16/9] lg:aspect-auto lg:min-h-[260px] bg-[var(--surface-muted)]">
+        <div class="rounded-xl border border-[var(--border)] bg-[var(--bg)] overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-stretch motion-card reveal">
+          <div class="lg:col-span-7 relative aspect-[16/9] lg:aspect-auto lg:min-h-[260px] bg-[var(--surface-muted)] overflow-hidden">
             <img
               src="/src/assets/images/district_ambulance_referral_1798787872690.jpg"
               alt="District Hospital emergency referral ambulance outside the hospital entrance"
               referrerpolicy="no-referrer"
-              class="w-full h-full object-cover object-center"
+              class="w-full h-full object-cover object-center card-zoom ken-burns-slow"
               onerror="this.style.display='none';"
             />
-            <div class="absolute inset-0 bg-gradient-to-r from-black/25 via-transparent to-black/15"></div>
+            <div class="absolute inset-0 bg-gradient-to-r from-black/25 via-transparent to-black/15 pointer-events-none"></div>
           </div>
           <div class="lg:col-span-5 p-6 lg:p-8 flex flex-col justify-center space-y-3">
             <p class="text-xs font-medium text-[var(--urgent)]">Emergency Escalation &amp; Stock Alerts</p>
@@ -374,14 +433,14 @@
 
     <!-- Conversion Strip -->
     <section class="border-b border-[var(--border)] bg-[var(--bg)] py-16">
-      <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+      <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6 reveal">
         <div class="space-y-1.5 max-w-xl">
           <h2 class="text-2xl font-bold tracking-tight">Explore the pre-seeded PHC Command Hub.</h2>
           <p class="text-sm text-[var(--text-2)]">
             Includes five rural patients, active referrals, batch-tracked pharmacy inventory, transparent triage rules, and an immutable audit trail.
           </p>
         </div>
-        <a href="/dashboard" class="btn-accent px-6 py-3 rounded-lg text-sm whitespace-nowrap shrink-0 self-start sm:self-auto">
+        <a href="/dashboard" class="btn-accent btn-sheen px-6 py-3 rounded-lg text-sm whitespace-nowrap shrink-0 self-start sm:self-auto">
           Open CareAccess Dashboard
         </a>
       </div>
@@ -389,7 +448,7 @@
 
     <!-- Team 4 Section (Clean Typographic Directory, Zero Pill Clutter) -->
     <section id="team" class="bg-[var(--surface)] py-16">
-      <div class="max-w-6xl mx-auto px-6 space-y-8">
+      <div class="max-w-6xl mx-auto px-6 space-y-8 reveal">
         <div class="space-y-1">
           <p class="text-xs font-medium text-[var(--accent)]">Team 4 · Problem Statement P47</p>
           <h2 class="text-2xl font-bold tracking-tight">Meet the developers</h2>
@@ -545,7 +604,14 @@
           pEl.className = "text-2xl font-extrabold mt-0.5 sev-routine";
         }
 
-        document.getElementById("labScoreText").textContent = `${data.score} / 10`;
+        const scoreNum = Number(data.score || 0);
+        document.getElementById("labScoreText").textContent = `${scoreNum} / 10`;
+        const bar = document.getElementById("labScoreBar");
+        if (bar) {
+          bar.style.width = `${Math.max(6, Math.min(100, scoreNum * 10))}%`;
+          bar.style.background =
+            data.priority === "Urgent" ? "var(--urgent)" : data.priority === "Priority" ? "var(--priority)" : "var(--routine)";
+        }
         document.getElementById("labProtocolText").textContent = data.protocol;
         document.getElementById("labFacilityText").textContent = data.recommended_facility;
         const escText = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -580,8 +646,149 @@
       }
     }
 
+    // GIF-like Auto-Cycling Hero Workflow Reel
+    const REEL_STAGES = [
+      {
+        step: "01 / 04 · SUB-CENTRE INTAKE",
+        title: "Belpur SC logs maternal vitals offline",
+        detail: "BP 156/100 · HR 106 · SpO2 94% · Auto-queued",
+        tag: "Offline Ready",
+        tagCls: "sev-routine",
+      },
+      {
+        step: "02 / 04 · AUTOMATED TRIAGE",
+        title: "Rule engine escalates Pre-eclampsia risk",
+        detail: "Score 8/10 · Elevated BP + blurred vision",
+        tag: "Urgent Flag",
+        tagCls: "sev-urgent",
+      },
+      {
+        step: "03 / 04 · LIVE RX STOCK CHECK",
+        title: "Pharmacy verifies Oxytocin batch in real time",
+        detail: "18% remaining · Exp 2027-03 · Low-stock alert",
+        tag: "Restock Alert",
+        tagCls: "sev-priority",
+      },
+      {
+        step: "04 / 04 · DISTRICT HANDOFF",
+        title: "108 Ambulance & ABDM FHIR record sent",
+        detail: "District Hosp OB-GYN · ETA 18 min · Continuity OK",
+        tag: "En Route",
+        tagCls: "sev-urgent",
+      },
+    ];
+    let heroReelIdx = 0;
+    let heroReelPaused = false;
+    let heroReelTimer = null;
+
+    function renderHeroReel(idx) {
+      const stage = REEL_STAGES[idx];
+      if (!stage) return;
+      const content = document.getElementById("heroReelContent");
+      document.getElementById("heroReelStepLabel").textContent = stage.step;
+      document.getElementById("heroReelTitle").textContent = stage.title;
+      document.getElementById("heroReelDetail").textContent = stage.detail;
+      const tagEl = document.getElementById("heroReelTag");
+      tagEl.textContent = stage.tag;
+      tagEl.className = `font-mono text-[10.5px] font-semibold whitespace-nowrap shrink-0 ${stage.tagCls}`;
+
+      if (content) {
+        content.classList.remove("reel-stage-enter");
+        void content.offsetWidth;
+        content.classList.add("reel-stage-enter");
+      }
+
+      for (let i = 0; i < REEL_STAGES.length; i++) {
+        const bar = document.getElementById(`reelBar${i}`);
+        if (!bar) continue;
+        bar.className = "h-full rounded-full";
+        if (i < idx) {
+          bar.style.width = "100%";
+          bar.style.backgroundColor = "var(--accent)";
+        } else if (i === idx && !heroReelPaused) {
+          bar.style.width = "0%";
+          void bar.offsetWidth;
+          bar.classList.add("reel-progress-fill");
+        } else if (i === idx) {
+          bar.style.width = "60%";
+          bar.style.backgroundColor = "var(--accent)";
+        } else {
+          bar.style.width = "0%";
+        }
+      }
+    }
+
+    function startHeroReel() {
+      clearInterval(heroReelTimer);
+      heroReelTimer = setInterval(() => {
+        if (heroReelPaused || document.hidden) return;
+        heroReelIdx = (heroReelIdx + 1) % REEL_STAGES.length;
+        renderHeroReel(heroReelIdx);
+      }, 3400);
+    }
+
+    function jumpHeroReel(idx) {
+      heroReelIdx = idx;
+      renderHeroReel(idx);
+      if (!heroReelPaused) startHeroReel();
+    }
+
+    function toggleHeroReel() {
+      heroReelPaused = !heroReelPaused;
+      document.getElementById("heroReelToggle").textContent = heroReelPaused ? "Play" : "Pause";
+      renderHeroReel(heroReelIdx);
+    }
+
+    // Soft Scroll Reveal + Top Progress Bar + Subtle Parallax
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const revealEls = document.querySelectorAll(".reveal");
+    if (prefersReduced || !("IntersectionObserver" in window)) {
+      revealEls.forEach((el) => el.classList.add("is-visible"));
+    } else {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12, rootMargin: "0px 0px -36px 0px" },
+      );
+      revealEls.forEach((el) => observer.observe(el));
+    }
+
+    const progressBar = document.getElementById("scrollProgressBar");
+    let scrollTicking = false;
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (scrollTicking) return;
+        scrollTicking = true;
+        requestAnimationFrame(() => {
+          const doc = document.documentElement;
+          const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+          const pct = Math.min(100, Math.max(0, (window.scrollY / max) * 100));
+          if (progressBar) progressBar.style.width = `${pct}%`;
+
+          if (!prefersReduced) {
+            document.querySelectorAll("[data-parallax]").forEach((img) => {
+              const rate = Number(img.getAttribute("data-parallax") || 0.04);
+              const shift = Math.min(28, Math.max(-28, window.scrollY * rate));
+              img.style.objectPosition = `center ${50 + shift * 0.45}%`;
+            });
+          }
+          scrollTicking = false;
+        });
+      },
+      { passive: true },
+    );
+
     syncThemeLabel();
     runPreview();
+    renderHeroReel(0);
+    if (!prefersReduced) startHeroReel();
   </script>
 </body>
 </html>
